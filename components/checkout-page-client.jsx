@@ -1,0 +1,80 @@
+"use client";
+
+import { Smartphone } from "lucide-react";
+import { useLanguage } from "@/components/providers/language-provider";
+import { useCart } from "@/components/providers/cart-provider";
+import { formatCurrency } from "@/lib/products";
+
+export function CheckoutPageClient() {
+  const { items, subtotal } = useCart();
+  const { t } = useLanguage();
+  const total = subtotal + (items.length ? 2500 : 0);
+
+  return (
+    <main className="pb-16">
+      <div className="page-shell pt-6">
+        <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+          <section className="surface-card p-6">
+            <p className="text-sm font-semibold uppercase tracking-[0.25em] text-orange-500">{t.checkout}</p>
+            <h1 className="mt-2 text-4xl font-black tracking-tight">{t.mobileMoneyCheckout}</h1>
+            <p className="mt-3 text-slate-500 dark:text-slate-300">{t.momoOnly}</p>
+
+            <form className="mt-8 space-y-4">
+              <div>
+                <label className="mb-2 block text-sm font-semibold">{t.fullName}</label>
+                <input className="input-base" type="text" placeholder={t.fullName} />
+              </div>
+              <div>
+                <label className="mb-2 block text-sm font-semibold">{t.phoneNumber}</label>
+                <input className="input-base" type="tel" placeholder="07XXXXXXXX" />
+              </div>
+              <div>
+                <label className="mb-2 block text-sm font-semibold">{t.paymentMethod}</label>
+                <div className="flex items-center gap-3 rounded-2xl border border-yellow-200 bg-yellow-50 p-4 dark:border-yellow-900 dark:bg-yellow-950/30">
+                  <Smartphone className="h-5 w-5 text-yellow-600 dark:text-yellow-400" />
+                  <div>
+                    <p className="font-bold">MTN Mobile Money</p>
+                    <p className="text-sm text-slate-500 dark:text-slate-300">Rwanda MoMo</p>
+                  </div>
+                </div>
+              </div>
+              <button type="button" className="action-button w-full">
+                {t.confirmPayment}
+              </button>
+            </form>
+          </section>
+
+          <aside className="surface-card h-fit p-6">
+            <p className="text-sm font-semibold uppercase tracking-[0.25em] text-orange-500">{t.orderReview}</p>
+            <h2 className="mt-2 text-3xl font-black tracking-tight">{t.summary}</h2>
+            <div className="mt-6 space-y-4">
+              {items.map(({ product, quantity }) => (
+                <div key={product.id} className="flex items-center justify-between gap-4 rounded-2xl bg-slate-50 p-4 dark:bg-slate-950/60">
+                  <div>
+                    <p className="font-semibold">{product.name}</p>
+                    <p className="text-sm text-slate-500 dark:text-slate-300">x{quantity}</p>
+                  </div>
+                  <p className="font-bold">{formatCurrency(product.price * quantity)}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-6 space-y-3 text-sm text-slate-500 dark:text-slate-300">
+              <div className="flex items-center justify-between">
+                <span>{t.subtotal}</span>
+                <span>{formatCurrency(subtotal)}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>{t.delivery}</span>
+                <span>{formatCurrency(items.length ? 2500 : 0)}</span>
+              </div>
+              <div className="flex items-center justify-between border-t border-slate-200 pt-3 text-base font-bold text-slate-950 dark:border-slate-800 dark:text-white">
+                <span>{t.total}</span>
+                <span>{formatCurrency(total)}</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </main>
+  );
+}
