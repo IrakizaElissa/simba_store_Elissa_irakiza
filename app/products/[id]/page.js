@@ -1,14 +1,19 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCartButton } from "@/components/add-to-cart-button";
+import { AvailabilityPanel } from "@/components/availability-panel";
+import { BranchSelector } from "@/components/branch-selector";
+import { ProductCard } from "@/components/product-card";
 import { ProductGallery } from "@/components/product-gallery";
 import { RatingStars } from "@/components/rating-stars";
 import { ReviewsSection } from "@/components/reviews-section";
+import { getDefaultBranchId } from "@/lib/branches";
 import { formatCurrency, getProductById, getRelatedProducts } from "@/lib/products";
-import { ProductCard } from "@/components/product-card";
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params, searchParams }) {
   const { id } = await params;
-  const product = getProductById(id);
+  const query = await searchParams;
+  const product = getProductById(id, query?.branch ?? getDefaultBranchId());
 
   if (!product) {
     return { title: "Product not found" };
@@ -20,27 +25,33 @@ export async function generateMetadata({ params }) {
   };
 }
 
-export default async function ProductDetailPage({ params }) {
+export default async function ProductDetailPage({ params, searchParams }) {
   const { id } = await params;
-  const product = getProductById(id);
+  const query = await searchParams;
+  const branchId = query?.branch ?? getDefaultBranchId();
+  const product = getProductById(id, branchId);
 
   if (!product) {
     notFound();
   }
 
-  const relatedProducts = getRelatedProducts(product, 4);
+  const relatedProducts = getRelatedProducts(product, 4, branchId);
 
   return (
     <main className="pb-16">
       <div className="page-shell space-y-6 pt-6">
+        <div className="flex justify-end">
+          <BranchSelector compact />
+        </div>
+
         <section className="surface-card grid gap-6 p-6 lg:grid-cols-[1.05fr_0.95fr]">
           <ProductGallery product={product} />
 
           <div>
             <div className="flex flex-wrap items-center gap-3">
               <span className="pill">{product.category}</span>
-              <span className="pill bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-                {product.inStock ? "In stock" : "Out of stock"}
+              <span className={`pill ${product.availableInSelectedBranch ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"}`}>
+                {product.availableInSelectedBranch ? "Available here" : "Other branch only"}
               </span>
             </div>
 
@@ -60,14 +71,18 @@ export default async function ProductDetailPage({ params }) {
               {product.description}
             </p>
 
+            <div className="mt-6">
+              <AvailabilityPanel product={product} />
+            </div>
+
             <div className="mt-8 grid gap-4 rounded-2xl bg-slate-50 p-5 dark:bg-slate-950/60">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-slate-500 dark:text-slate-300">Delivery</span>
                 <span className="font-semibold">Same day in Kigali</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-slate-500 dark:text-slate-300">Store</span>
-                <span className="font-semibold">Simba Store</span>
+                <span className="text-sm text-slate-500 dark:text-slate-300">Branch</span>
+                <span className="font-semibold">{product.selectedBranch?.name}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-sm text-slate-500 dark:text-slate-300">Product ID</span>
@@ -77,9 +92,9 @@ export default async function ProductDetailPage({ params }) {
 
             <div className="mt-8 flex flex-wrap gap-3">
               <AddToCartButton product={product} />
-              <a href="/cart" className="ghost-button">
+              <Link href="/cart" className="ghost-button">
                 Go to cart
-              </a>
+              </Link>
             </div>
           </div>
         </section>

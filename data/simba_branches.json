@@ -1,0 +1,14 @@
+{
+  "branches": [
+    { "id": "branch-utc", "name": "Union Trade Centre", "location": "1 KN 4 Ave, Kigali" },
+    { "id": "branch-kn5", "name": "KN 5 Road", "location": "KN 5 Rd, Kigali" },
+    { "id": "branch-kg541", "name": "KG 541 Street", "location": "KG 541 St, Kigali" },
+    { "id": "branch-24q5", "name": "City Market Point", "location": "24Q5+R2R, Kigali" },
+    { "id": "branch-kimironko", "name": "Kimironko", "location": "KG 192 St, Kigali" },
+    { "id": "branch-23h4", "name": "Nyamirambo Hub", "location": "23H4+26V, Kigali" },
+    { "id": "branch-24g3", "name": "Kacyiru Corner", "location": "24G3+MCV, Kigali" },
+    { "id": "branch-kk35", "name": "KK 35 Avenue", "location": "KK 35 Ave, Kigali" },
+    { "id": "branch-24j3", "name": "Remera Center", "location": "24J3+Q3, Kigali" },
+    { "id": "branch-gisenyi", "name": "Gisenyi", "location": "Rubavu" }
+  ]
+}

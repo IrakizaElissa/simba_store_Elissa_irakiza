@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { Trash2 } from "lucide-react";
+import { BranchSelector } from "@/components/branch-selector";
+import { useBranch } from "@/components/providers/branch-provider";
 import { useLanguage } from "@/components/providers/language-provider";
 import { QuantityControl } from "@/components/quantity-control";
 import { useCart } from "@/components/providers/cart-provider";
@@ -9,6 +11,7 @@ import { formatCurrency } from "@/lib/products";
 
 export function CartPageClient() {
   const { items, updateQuantity, removeFromCart, subtotal } = useCart();
+  const { selectedBranch } = useBranch();
   const { t } = useLanguage();
 
   return (
@@ -19,6 +22,12 @@ export function CartPageClient() {
             <div className="mb-6">
               <p className="text-sm font-semibold uppercase tracking-[0.25em] text-orange-500">{t.shoppingCart}</p>
               <h1 className="mt-2 text-4xl font-black tracking-tight">{t.yourBasket}</h1>
+              <p className="mt-3 text-sm text-slate-500 dark:text-slate-300">
+                Cart is scoped to {selectedBranch.name}. Switch branches to compare a different basket.
+              </p>
+              <div className="mt-4">
+                <BranchSelector />
+              </div>
             </div>
 
             {items.length === 0 ? (
@@ -94,6 +103,9 @@ export function CartPageClient() {
             <Link href="/checkout" className="action-button mt-6 w-full">
               {t.proceedToCheckout}
             </Link>
+            <p className="mt-3 text-xs text-slate-500 dark:text-slate-300">
+              You can browse freely. Sign in is only required when you continue to checkout.
+            </p>
           </aside>
         </div>
       </div>

@@ -1,72 +1,101 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { getProductById } from "@/lib/products";
+import { useBranch } from "@/components/providers/branch-provider";
 
 const CartContext = createContext(null);
 
 export function CartProvider({ children }) {
-  const [cart, setCart] = useState({});
+  const [cartsByBranch, setCartsByBranch] = useState({});
+  const { branchId } = useBranch();
 
   useEffect(() => {
     const savedCart = window.localStorage.getItem("simba-cart");
     if (savedCart) {
-      setCart(JSON.parse(savedCart));
+      setCartsByBranch(JSON.parse(savedCart));
     }
   }, []);
 
   useEffect(() => {
-    window.localStorage.setItem("simba-cart", JSON.stringify(cart));
-  }, [cart]);
+    window.localStorage.setItem("simba-cart", JSON.stringify(cartsByBranch));
+  }, [cartsByBranch]);
 
-  const addToCart = (productId) => {
-    setCart((currentCart) => ({
-      ...currentCart,
-      [productId]: (currentCart[productId] ?? 0) + 1,
-    }));
+  const cart = cartsByBranch[branchId] ?? {};
+
+  const addToCart = (product, quantity = 1) => {
+    setCartsByBranch((currentCarts) => {
+      const targetBranchId = product.selectedBranchId ?? branchId;
+      const currentBranchCart = { ...(currentCarts[targetBranchId] ?? {}) };
+      const existing = currentBranchCart[product.id];
+
+      currentBranchCart[product.id] = {
+        product: {
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          image: product.image,
+          category: product.category,
+          description: product.description,
+          unit: product.unit,
+          selectedBranchId: product.selectedBranchId,
+          availableInSelectedBranch: product.availableInSelectedBranch,
+        },
+        quantity: (existing?.quantity ?? 0) + quantity,
+      };
+
+      return {
+        ...currentCarts,
+        [targetBranchId]: currentBranchCart,
+      };
+    });
   };
 
   const updateQuantity = (productId, quantity) => {
-    setCart((currentCart) => {
+    setCartsByBranch((currentCarts) => {
+      const nextBranchCart = { ...(currentCarts[branchId] ?? {}) };
+
       if (quantity <= 0) {
-        const nextCart = { ...currentCart };
-        delete nextCart[productId];
-        return nextCart;
+        delete nextBranchCart[productId];
+      } else if (nextBranchCart[productId]) {
+        nextBranchCart[productId] = {
+          ...nextBranchCart[productId],
+          quantity,
+        };
       }
 
       return {
-        ...currentCart,
-        [productId]: quantity,
+        ...currentCarts,
+        [branchId]: nextBranchCart,
       };
     });
   };
 
   const removeFromCart = (productId) => {
-    setCart((currentCart) => {
-      const nextCart = { ...currentCart };
-      delete nextCart[productId];
-      return nextCart;
+    setCartsByBranch((currentCarts) => {
+      const nextBranchCart = { ...(currentCarts[branchId] ?? {}) };
+      delete nextBranchCart[productId];
+
+      return {
+        ...currentCarts,
+        [branchId]: nextBranchCart,
+      };
     });
   };
 
-  const items = useMemo(
-    () =>
-      Object.entries(cart)
-        .map(([productId, quantity]) => {
-          const product = getProductById(productId);
-          if (!product) return null;
-          return { product, quantity };
-        })
-        .filter(Boolean),
-    [cart]
-  );
+  const clearCart = () => {
+    setCartsByBranch((currentCarts) => ({
+      ...currentCarts,
+      [branchId]: {},
+    }));
+  };
 
+  const items = useMemo(() => Object.values(cart), [cart]);
   const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
   const value = useMemo(
-    () => ({ cart, items, itemCount, subtotal, addToCart, updateQuantity, removeFromCart }),
-    [cart, items, itemCount, subtotal]
+    () => ({ cart, branchId, items, itemCount, subtotal, addToCart, updateQuantity, removeFromCart, clearCart }),
+    [cart, branchId, items, itemCount, subtotal]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

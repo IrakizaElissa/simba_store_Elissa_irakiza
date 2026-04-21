@@ -1,14 +1,59 @@
 "use client";
 
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Smartphone } from "lucide-react";
+import { useBranch } from "@/components/providers/branch-provider";
 import { useLanguage } from "@/components/providers/language-provider";
 import { useCart } from "@/components/providers/cart-provider";
 import { formatCurrency } from "@/lib/products";
 
 export function CheckoutPageClient() {
-  const { items, subtotal } = useCart();
+  const router = useRouter();
+  const { items, subtotal, clearCart, branchId } = useCart();
+  const { selectedBranch } = useBranch();
   const { t } = useLanguage();
+  const [paymentType, setPaymentType] = useState("deposit");
+  const [customerName, setCustomerName] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [message, setMessage] = useState(null);
   const total = subtotal + (items.length ? 2500 : 0);
+  const depositAmount = useMemo(() => Math.ceil(total * 0.2), [total]);
+
+  const handleCheckout = async () => {
+    setSubmitting(true);
+    setMessage(null);
+
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          branchId,
+          customerName,
+          phoneNumber,
+          paymentType,
+          items: items.map(({ product, quantity }) => ({
+            productId: product.id,
+            quantity,
+          })),
+        }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error ?? "Unable to place order.");
+      }
+
+      clearCart();
+      router.push("/buyer");
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <main className="pb-16">
@@ -17,16 +62,25 @@ export function CheckoutPageClient() {
           <section className="surface-card p-6">
             <p className="text-sm font-semibold uppercase tracking-[0.25em] text-orange-500">{t.checkout}</p>
             <h1 className="mt-2 text-4xl font-black tracking-tight">{t.mobileMoneyCheckout}</h1>
-            <p className="mt-3 text-slate-500 dark:text-slate-300">{t.momoOnly}</p>
+            <p className="mt-3 text-slate-500 dark:text-slate-300">
+              {t.momoOnly} Active orders expire automatically after 30 minutes if they are not completed.
+            </p>
 
             <form className="mt-8 space-y-4">
               <div>
                 <label className="mb-2 block text-sm font-semibold">{t.fullName}</label>
-                <input className="input-base" type="text" placeholder={t.fullName} />
+                <input className="input-base" type="text" placeholder={t.fullName} value={customerName} onChange={(event) => setCustomerName(event.target.value)} />
               </div>
               <div>
                 <label className="mb-2 block text-sm font-semibold">{t.phoneNumber}</label>
-                <input className="input-base" type="tel" placeholder="07XXXXXXXX" />
+                <input className="input-base" type="tel" placeholder="07XXXXXXXX" value={phoneNumber} onChange={(event) => setPhoneNumber(event.target.value)} />
+              </div>
+              <div>
+                <label className="mb-2 block text-sm font-semibold">Selected branch</label>
+                <div className="secondary-card p-4">
+                  <p className="font-bold">{selectedBranch.name}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-300">{selectedBranch.location}</p>
+                </div>
               </div>
               <div>
                 <label className="mb-2 block text-sm font-semibold">{t.paymentMethod}</label>
@@ -38,9 +92,23 @@ export function CheckoutPageClient() {
                   </div>
                 </div>
               </div>
-              <button type="button" className="action-button w-full">
-                {t.confirmPayment}
+              <div>
+                <label className="mb-2 block text-sm font-semibold">Payment option</label>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <button type="button" className={`secondary-card p-4 text-left ${paymentType === "deposit" ? "ring-2 ring-orange-500" : ""}`} onClick={() => setPaymentType("deposit")}>
+                    <p className="font-bold">20% deposit</p>
+                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-300">{formatCurrency(depositAmount)} now</p>
+                  </button>
+                  <button type="button" className={`secondary-card p-4 text-left ${paymentType === "full" ? "ring-2 ring-orange-500" : ""}`} onClick={() => setPaymentType("full")}>
+                    <p className="font-bold">Full payment</p>
+                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-300">{formatCurrency(total)} now</p>
+                  </button>
+                </div>
+              </div>
+              <button type="button" className="action-button w-full" onClick={handleCheckout} disabled={submitting || !items.length}>
+                {submitting ? "Processing..." : t.confirmPayment}
               </button>
+              {message ? <p className="text-sm text-red-500">{message}</p> : null}
             </form>
           </section>
 
@@ -66,6 +134,10 @@ export function CheckoutPageClient() {
               <div className="flex items-center justify-between">
                 <span>{t.delivery}</span>
                 <span>{formatCurrency(items.length ? 2500 : 0)}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>Deposit due now</span>
+                <span>{formatCurrency(depositAmount)}</span>
               </div>
               <div className="flex items-center justify-between border-t border-slate-200 pt-3 text-base font-bold text-slate-950 dark:border-slate-800 dark:text-white">
                 <span>{t.total}</span>
