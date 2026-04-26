@@ -9,6 +9,7 @@ import { RatingStars } from "@/components/rating-stars";
 import { ReviewsSection } from "@/components/reviews-section";
 import { getDefaultBranchId } from "@/lib/branches";
 import { formatCurrency, getProductById, getRelatedProducts } from "@/lib/products";
+import { getProductRatingSummary, getReviews } from "@/lib/server/store";
 
 export async function generateMetadata({ params, searchParams }) {
   const { id } = await params;
@@ -36,6 +37,9 @@ export default async function ProductDetailPage({ params, searchParams }) {
   }
 
   const relatedProducts = getRelatedProducts(product, 4, branchId);
+  const reviews = getReviews({ productId: id });
+  const ratingSummary = getProductRatingSummary(id);
+  const displayRating = ratingSummary.count ? ratingSummary.average : product.rating;
 
   return (
     <main className="pb-16">
@@ -58,9 +62,9 @@ export default async function ProductDetailPage({ params, searchParams }) {
             <h1 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">{product.name}</h1>
 
             <div className="mt-4 flex flex-wrap items-center gap-4">
-              <RatingStars rating={product.rating} />
+              <RatingStars rating={displayRating} />
               <span className="text-sm text-slate-500 dark:text-slate-300">
-                {product.rating.toFixed(1)} average rating
+                {displayRating.toFixed(1)} average rating ({ratingSummary.count} reviews)
               </span>
             </div>
 
@@ -82,7 +86,9 @@ export default async function ProductDetailPage({ params, searchParams }) {
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-sm text-slate-500 dark:text-slate-300">Branch</span>
-                <span className="font-semibold">{product.selectedBranch?.name}</span>
+                <Link href={`/branches/${product.selectedBranch?.id}`} className="font-semibold text-orange-500 hover:text-orange-400">
+                  {product.selectedBranch?.name}
+                </Link>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-sm text-slate-500 dark:text-slate-300">Product ID</span>
@@ -99,7 +105,7 @@ export default async function ProductDetailPage({ params, searchParams }) {
           </div>
         </section>
 
-        <ReviewsSection reviews={product.reviews} />
+        <ReviewsSection reviews={reviews} />
 
         <section className="surface-card p-6">
           <div className="mb-5">

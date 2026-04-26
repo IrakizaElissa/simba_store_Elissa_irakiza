@@ -1,7 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import { BadgePercent, ShieldCheck, Sparkles, Truck } from "lucide-react";
+import { useLanguage } from "@/components/providers/language-provider";
 
 export function HeroBanner() {
+  const { t } = useLanguage();
+
   return (
     <section className="relative overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#082f49,#1d4ed8_42%,#38bdf8_70%,#fdba74)] text-white shadow-2xl">
       <div className="absolute inset-x-0 top-0 h-40 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.28),transparent_38%)]" />
@@ -12,38 +17,38 @@ export function HeroBanner() {
         <div className="relative z-10">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold uppercase tracking-[0.3em] text-sky-100">
             <Sparkles className="h-4 w-4" />
-            Modern Simba landing page
+            {t.landingHighlight}
           </div>
           <h1 className="mt-5 max-w-3xl text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl">
-            Shop a faster, brighter Simba Store with a flowing marketplace feel.
+            {t.landingPageStory}
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-7 text-slate-100/90 sm:text-lg">
-            Explore curated deals, discover fresh essentials, and move from browsing to checkout with a storefront that feels smoother, bolder, and more alive.
+            {t.welcomeToCheckoutText}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/products" className="action-button">
-              Shop products
+              {t.browseAllProducts}
             </Link>
             <Link href="/signup" className="ghost-button border-white/20 bg-white/10 text-white hover:border-white/30 hover:bg-white/15 hover:text-white">
-              Create account
+              {t.createAccount}
             </Link>
           </div>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur">
-              <p className="text-sm text-sky-100">Fast discovery</p>
+              <p className="text-sm text-sky-100">{t.searchLabel}</p>
               <p className="mt-2 text-2xl font-black">789+</p>
-              <p className="text-sm text-slate-100/80">real catalog items</p>
+              <p className="text-sm text-slate-100/80">{t.allProducts.toLowerCase()}</p>
             </div>
             <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur">
-              <p className="text-sm text-sky-100">Built for mobile</p>
+              <p className="text-sm text-sky-100">{t.mobileFirst}</p>
               <p className="mt-2 text-2xl font-black">Smooth</p>
-              <p className="text-sm text-slate-100/80">responsive shopping flow</p>
+              <p className="text-sm text-slate-100/80">{t.mobileFirstText}</p>
             </div>
             <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur">
-              <p className="text-sm text-sky-100">Checkout ready</p>
+              <p className="text-sm text-sky-100">{t.checkout}</p>
               <p className="mt-2 text-2xl font-black">MTN</p>
-              <p className="text-sm text-slate-100/80">Mobile Money supported</p>
+              <p className="text-sm text-slate-100/80">{t.momoOnly}</p>
             </div>
           </div>
         </div>
@@ -51,21 +56,21 @@ export function HeroBanner() {
         <div className="relative z-10 grid gap-4">
           <div className="rounded-[1.75rem] border border-white/15 bg-slate-950/25 p-6 shadow-xl backdrop-blur">
             <BadgePercent className="h-6 w-6 text-orange-200" />
-            <h2 className="mt-4 text-2xl font-black tracking-tight">Deals worth opening first</h2>
+            <h2 className="mt-4 text-2xl font-black tracking-tight">{t.topSavings}</h2>
             <p className="mt-2 text-sm leading-6 text-slate-100/80">
-              Daily savings, lightning-style promotions, and clear pricing in RWF.
+              {t.deals}
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-[1.5rem] border border-white/15 bg-white/10 p-5 backdrop-blur">
               <Truck className="h-6 w-6 text-sky-100" />
-              <p className="mt-3 text-lg font-bold">Fast delivery</p>
-              <p className="mt-1 text-sm text-slate-100/80">Built for quick shopping and checkout.</p>
+              <p className="mt-3 text-lg font-bold">{t.fastDelivery}</p>
+              <p className="mt-1 text-sm text-slate-100/80">{t.mobileFirstText}</p>
             </div>
             <div className="rounded-[1.5rem] border border-white/15 bg-white/10 p-5 backdrop-blur">
               <ShieldCheck className="h-6 w-6 text-emerald-200" />
-              <p className="mt-3 text-lg font-bold">Trusted layout</p>
-              <p className="mt-1 text-sm text-slate-100/80">Strong card hierarchy, filters, and reviews.</p>
+              <p className="mt-3 text-lg font-bold">{t.customerReviewsHeading}</p>
+              <p className="mt-1 text-sm text-slate-100/80">{t.responsiveLayout}</p>
             </div>
           </div>
         </div>

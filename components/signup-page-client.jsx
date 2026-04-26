@@ -37,8 +37,8 @@ export function SignupPageClient() {
 
           <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
             <input className="input-base" type="text" placeholder={t.fullName} value={name} onChange={(event) => setName(event.target.value)} />
-            <input className="input-base" type="email" placeholder="Email address" value={email} onChange={(event) => setEmail(event.target.value)} />
-            <input className="input-base" type="password" placeholder="Password" value={password} onChange={(event) => setPassword(event.target.value)} />
+            <input className="input-base" type="email" placeholder={t.emailAddress} value={email} onChange={(event) => setEmail(event.target.value)} />
+            <input className="input-base" type="password" placeholder={t.password} value={password} onChange={(event) => setPassword(event.target.value)} />
             <button type="submit" className="action-button w-full">
               {t.signUp}
             </button>

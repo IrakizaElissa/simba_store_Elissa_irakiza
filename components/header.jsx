@@ -70,7 +70,12 @@ export function Header() {
             {user ? `${user.name} (${user.role})` : t.account}
           </Link>
           {user ? (
-            <button type="button" className="ghost-button border-slate-700 bg-slate-900 text-slate-100 hover:border-slate-600 hover:bg-slate-800 hover:text-white" onClick={logout}>
+            <button
+              type="button"
+              className="ghost-button border-slate-700 bg-slate-900 text-slate-100 hover:border-slate-600 hover:bg-slate-800 hover:text-white"
+              onClick={logout}
+              suppressHydrationWarning
+            >
               <LogOut className="mr-2 h-4 w-4" />
               Logout
             </button>

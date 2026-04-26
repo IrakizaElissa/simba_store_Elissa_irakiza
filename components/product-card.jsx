@@ -36,7 +36,7 @@ export function ProductCard({ product }) {
             <p className="text-2xl font-black text-orange-500">{formatCurrency(product.price)}</p>
             <p className="text-sm text-slate-500 dark:text-slate-300">{t.unit}: {product.unit}</p>
           </div>
-          <span className="pill">{product.availableInSelectedBranch ? t.inStock : "Other branches"}</span>
+          <span className="pill">{product.availableInSelectedBranch ? t.inStock : t.otherBranches}</span>
         </div>
         <div className="mt-4">
           <AvailabilityPanel product={product} />

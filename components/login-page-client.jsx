@@ -35,12 +35,12 @@ export function LoginPageClient() {
           <h1 className="mt-2 text-4xl font-black tracking-tight">{t.signIn}</h1>
           <p className="mt-3 text-sm text-slate-500 dark:text-slate-300">{t.welcomeBack}</p>
           <p className="mt-2 text-xs text-slate-500 dark:text-slate-300">
-            Demo users: owner/admin/rep/buyer at `simba.rw` with passwords `owner123`, `admin123`, `rep123`, `buyer123`.
+            {t.demoUsers}: owner/admin/rep/buyer at `simba.rw` {t.withPasswords} `owner123`, `admin123`, `rep123`, `buyer123`.
           </p>
 
           <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
-            <input className="input-base" type="email" placeholder="Email address" value={email} onChange={(event) => setEmail(event.target.value)} />
-            <input className="input-base" type="password" placeholder="Password" value={password} onChange={(event) => setPassword(event.target.value)} />
+            <input className="input-base" type="email" placeholder={t.emailAddress} value={email} onChange={(event) => setEmail(event.target.value)} />
+            <input className="input-base" type="password" placeholder={t.password} value={password} onChange={(event) => setPassword(event.target.value)} />
             <button type="submit" className="action-button w-full">
               {t.login}
             </button>

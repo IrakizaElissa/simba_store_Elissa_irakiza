@@ -14,6 +14,7 @@ export function LanguageSwitcher() {
         value={language}
         onChange={(event) => setLanguage(event.target.value)}
         className="bg-transparent text-sm outline-none"
+        suppressHydrationWarning
       >
         <option value="en" className="text-slate-950">
           English

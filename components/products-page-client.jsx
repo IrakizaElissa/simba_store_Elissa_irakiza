@@ -6,10 +6,12 @@ import { ProductCard } from "@/components/product-card";
 import { SearchSummary } from "@/components/search-summary";
 import { BranchSelector } from "@/components/branch-selector";
 import { useBranch } from "@/components/providers/branch-provider";
+import { useLanguage } from "@/components/providers/language-provider";
 import { filterProducts, getCategories } from "@/lib/products";
 
 export function ProductsPageClient({ initialFilters }) {
   const { branchId, selectedBranch } = useBranch();
+  const { t } = useLanguage();
 
   const categories = useMemo(() => getCategories(branchId), [branchId]);
   const products = useMemo(
@@ -27,10 +29,10 @@ export function ProductsPageClient({ initialFilters }) {
         <div className="mb-6 rounded-3xl bg-[linear-gradient(135deg,#0f172a,#1d4ed8)] p-6 text-white shadow-lg">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.3em] text-sky-200">Marketplace</p>
-              <h1 className="mt-3 text-4xl font-black tracking-tight">Product listing</h1>
+              <p className="text-sm font-semibold uppercase tracking-[0.3em] text-sky-200">{t.marketplace}</p>
+              <h1 className="mt-3 text-4xl font-black tracking-tight">{t.productListing}</h1>
               <p className="mt-3 max-w-3xl text-sm text-slate-200 sm:text-base">
-                Showing inventory for {selectedBranch.name}. Buyers only see products stocked in their selected branch.
+                {t.showingInventoryFor} {selectedBranch.name}. {t.buyersOnlySeeProducts}
               </p>
             </div>
             <BranchSelector />
@@ -64,7 +66,7 @@ export function ProductsPageClient({ initialFilters }) {
 
             {products.length === 0 ? (
               <div className="mt-6 rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500 dark:border-slate-700 dark:text-slate-300">
-                No products matched your filters for {selectedBranch.name}. Try another branch or relax the filters.
+                {t.noProductsForBranch} {selectedBranch.name}. {t.tryAnotherBranch}
               </div>
             ) : null}
           </section>

@@ -1,8 +1,12 @@
+import { BranchAssignmentPanel } from "@/components/branch-assignment-panel";
+import { BranchPerformanceGrid } from "@/components/branch-performance-grid";
 import { DashboardShell } from "@/components/dashboards/dashboard-shell";
+import { LowStockAlerts } from "@/components/low-stock-alerts";
+import { OrderOperationsPanel } from "@/components/order-operations-panel";
+import { ReviewModerationPanel } from "@/components/review-moderation-panel";
 import { requireRole } from "@/lib/server/authorization";
 import { getBranches } from "@/lib/branches";
-import { getAllProducts } from "@/lib/products";
-import { getDashboardMetrics, getOrdersForSession, getUsers } from "@/lib/server/store";
+import { getBranchPerformanceSummary, getDashboardMetrics, getLowStockProducts, getOrdersForSession, getReviews, getUsers } from "@/lib/server/store";
 
 export const metadata = {
   title: "Admin Dashboard",
@@ -15,43 +19,43 @@ export default async function AdminPage() {
   const orders = getOrdersForSession(session).slice(0, 12);
   const representatives = getUsers().filter((user) => user.role === "representative");
   const branches = getBranches();
-  const products = getAllProducts().slice(0, 8);
+  const reviews = getReviews().slice(0, 10);
+  const lowStockItems = getLowStockProducts(session, 8);
+  const branchPerformance = getBranchPerformanceSummary(session);
 
   return (
     <DashboardShell title="Admin dashboard" kicker="Admin" metrics={metrics} orders={orders}>
+      <OrderOperationsPanel orders={orders} scopeLabel="Admin operations" />
+      <BranchPerformanceGrid
+        branches={branchPerformance}
+        title="Branch performance overview"
+        description="Compare order volume, revenue, and stock pressure across the network."
+      />
       <section className="grid gap-6 xl:grid-cols-2">
-        <div className="surface-card p-6">
-          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-sky-600 dark:text-sky-400">Branch reps</p>
-          <h2 className="mt-2 text-3xl font-black tracking-tight">Representative assignments</h2>
-          <div className="mt-6 space-y-3">
-            {representatives.map((user) => (
-              <div key={user.id} className="secondary-card p-4">
-                <p className="font-bold">{user.name}</p>
-                <p className="text-sm text-slate-500 dark:text-slate-300">{user.branch?.name ?? "Unassigned branch"}</p>
-              </div>
-            ))}
-            <p className="text-xs text-slate-500 dark:text-slate-300">
-              Use `PATCH /api/users/[id]/branch` to reassign representatives from an admin tool or future settings UI.
-            </p>
-          </div>
-        </div>
+        <BranchAssignmentPanel representatives={representatives} branches={branches} />
 
         <div className="surface-card p-6">
-          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-orange-500">Branch products</p>
-          <h2 className="mt-2 text-3xl font-black tracking-tight">Product assignment preview</h2>
+          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-orange-500">Branch coverage</p>
+          <h2 className="mt-2 text-3xl font-black tracking-tight">Operational footprint</h2>
           <div className="mt-6 space-y-3">
-            {products.map((product, index) => (
-              <div key={product.id} className="secondary-card p-4">
-                <p className="font-bold">{product.name}</p>
-                <p className="text-sm text-slate-500 dark:text-slate-300">{branches[index % branches.length].name}</p>
+            {branches.map((branch) => (
+              <div key={branch.id} className="secondary-card p-4">
+                <p className="font-bold">{branch.name}</p>
+                <p className="text-sm text-slate-500 dark:text-slate-300">{branch.location}</p>
               </div>
             ))}
             <p className="text-xs text-slate-500 dark:text-slate-300">
-              Inventory updates flow through `PATCH /api/branch-products` with role-aware authorization.
+              Admins can monitor every branch, reassign representatives, and update order status from this dashboard.
             </p>
           </div>
         </div>
       </section>
+      <LowStockAlerts
+        items={lowStockItems}
+        title="Network low-stock alerts"
+        description="These items are the most urgent candidates for replenishment across all branches."
+      />
+      <ReviewModerationPanel reviews={reviews} />
     </DashboardShell>
   );
 }

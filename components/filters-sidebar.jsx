@@ -74,12 +74,12 @@ export function FiltersSidebar({
             value={String(maxPrice)}
             onChange={(event) => updateParam("maxPrice", event.target.value)}
           >
-            <option value="250000">Up to RWF 250,000</option>
-            <option value="5000">Up to RWF 5,000</option>
-            <option value="10000">Up to RWF 10,000</option>
-            <option value="25000">Up to RWF 25,000</option>
-            <option value="50000">Up to RWF 50,000</option>
-            <option value="100000">Up to RWF 100,000</option>
+            <option value="250000">{t.maxPrice}: 250,000 RWF</option>
+            <option value="5000">{t.maxPrice}: 5,000 RWF</option>
+            <option value="10000">{t.maxPrice}: 10,000 RWF</option>
+            <option value="25000">{t.maxPrice}: 25,000 RWF</option>
+            <option value="50000">{t.maxPrice}: 50,000 RWF</option>
+            <option value="100000">{t.maxPrice}: 100,000 RWF</option>
           </select>
         </div>
 
@@ -91,9 +91,9 @@ export function FiltersSidebar({
             onChange={(event) => updateParam("rating", event.target.value)}
           >
             <option value="0">{t.anyRating}</option>
-            <option value="3">3 stars & up</option>
-            <option value="4">4 stars & up</option>
-            <option value="5">5 stars</option>
+            <option value="3">3+ {t.starsAndUp}</option>
+            <option value="4">4+ {t.starsAndUp}</option>
+            <option value="5">5 {t.starsAndUp}</option>
           </select>
         </div>
       </div>

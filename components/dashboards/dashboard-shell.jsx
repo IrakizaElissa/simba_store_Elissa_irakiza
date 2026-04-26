@@ -1,7 +1,12 @@
+"use client";
+
 import Link from "next/link";
+import { useLanguage } from "@/components/providers/language-provider";
 import { formatCurrency } from "@/lib/products";
 
 export function DashboardShell({ title, kicker, metrics, orders, children }) {
+  const { t } = useLanguage();
+
   return (
     <main className="pb-16">
       <div className="page-shell space-y-6 pt-6">
@@ -9,10 +14,10 @@ export function DashboardShell({ title, kicker, metrics, orders, children }) {
           <p className="text-sm font-semibold uppercase tracking-[0.25em] text-orange-500">{kicker}</p>
           <h1 className="mt-2 text-4xl font-black tracking-tight">{title}</h1>
           <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            <MetricCard label="Orders" value={String(metrics.orderCount)} />
-            <MetricCard label="Completed" value={String(metrics.completedOrders)} />
-            <MetricCard label="Collected" value={formatCurrency(metrics.totalRevenue)} />
-            <MetricCard label="Outstanding" value={formatCurrency(metrics.outstandingRevenue)} />
+            <MetricCard label={t.ordersLabel} value={String(metrics.orderCount)} />
+            <MetricCard label={t.completedLabel} value={String(metrics.completedOrders)} />
+            <MetricCard label={t.collected} value={formatCurrency(metrics.totalRevenue)} />
+            <MetricCard label={t.outstanding} value={formatCurrency(metrics.outstandingRevenue)} />
           </div>
         </section>
 
@@ -21,22 +26,22 @@ export function DashboardShell({ title, kicker, metrics, orders, children }) {
         <section className="surface-card p-6">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.25em] text-sky-600 dark:text-sky-400">Orders</p>
-              <h2 className="mt-2 text-3xl font-black tracking-tight">Recent activity</h2>
+              <p className="text-sm font-semibold uppercase tracking-[0.25em] text-sky-600 dark:text-sky-400">{t.ordersLabel}</p>
+              <h2 className="mt-2 text-3xl font-black tracking-tight">{t.recentActivity}</h2>
             </div>
             <Link href="/products" className="ghost-button">
-              Back to catalog
+              {t.backToCatalog}
             </Link>
           </div>
           <div className="mt-6 overflow-x-auto">
             <table className="min-w-full text-sm">
               <thead className="text-left text-slate-500 dark:text-slate-300">
                 <tr>
-                  <th className="pb-3 pr-4">Order</th>
-                  <th className="pb-3 pr-4">Branch</th>
-                  <th className="pb-3 pr-4">Status</th>
-                  <th className="pb-3 pr-4">Paid</th>
-                  <th className="pb-3">Expires</th>
+                  <th className="pb-3 pr-4">{t.orderLabel}</th>
+                  <th className="pb-3 pr-4">{t.branch}</th>
+                  <th className="pb-3 pr-4">{t.updateStatus}</th>
+                  <th className="pb-3 pr-4">{t.paid}</th>
+                  <th className="pb-3">{t.expires}</th>
                 </tr>
               </thead>
               <tbody>
@@ -51,7 +56,7 @@ export function DashboardShell({ title, kicker, metrics, orders, children }) {
                 ))}
               </tbody>
             </table>
-            {!orders.length ? <p className="py-6 text-slate-500 dark:text-slate-300">No orders yet.</p> : null}
+            {!orders.length ? <p className="py-6 text-slate-500 dark:text-slate-300">{t.noOrdersYet}</p> : null}
           </div>
         </section>
       </div>

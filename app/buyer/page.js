@@ -1,4 +1,5 @@
 import { DashboardShell } from "@/components/dashboards/dashboard-shell";
+import { BuyerReviewCenter } from "@/components/buyer-review-center";
 import { requireRole } from "@/lib/server/authorization";
 import { getDashboardMetrics, getOrdersForSession } from "@/lib/server/store";
 
@@ -32,6 +33,7 @@ export default async function BuyerPage() {
           </div>
         </div>
       </section>
+      <BuyerReviewCenter orders={orders} />
     </DashboardShell>
   );
 }

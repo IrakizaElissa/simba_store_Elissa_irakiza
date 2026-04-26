@@ -23,7 +23,7 @@ export function CartPageClient() {
               <p className="text-sm font-semibold uppercase tracking-[0.25em] text-orange-500">{t.shoppingCart}</p>
               <h1 className="mt-2 text-4xl font-black tracking-tight">{t.yourBasket}</h1>
               <p className="mt-3 text-sm text-slate-500 dark:text-slate-300">
-                Cart is scoped to {selectedBranch.name}. Switch branches to compare a different basket.
+                {t.cartScopedTo} {selectedBranch.name}. {t.switchBranchesBasket}
               </p>
               <div className="mt-4">
                 <BranchSelector />
@@ -59,6 +59,7 @@ export function CartPageClient() {
                       <h2 className="mt-2 text-xl font-bold">{product.name}</h2>
                       <p className="mt-2 text-sm text-slate-500 dark:text-slate-300">{product.description}</p>
                       <p className="mt-3 text-xl font-black text-orange-500">{formatCurrency(product.price)}</p>
+                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-300">{t.removeItemHint}</p>
                     </div>
                     <div className="flex flex-col items-start gap-3 sm:items-end">
                       <QuantityControl
@@ -84,6 +85,7 @@ export function CartPageClient() {
           <aside className="surface-card h-fit p-6">
             <p className="text-sm font-semibold uppercase tracking-[0.25em] text-orange-500">{t.summary}</p>
             <h2 className="mt-2 text-3xl font-black tracking-tight">{t.orderTotal}</h2>
+            <p className="mt-3 text-sm text-slate-500 dark:text-slate-300">{t.reviewBeforePayment}</p>
             <div className="mt-6 space-y-3 text-sm text-slate-500 dark:text-slate-300">
               <div className="flex items-center justify-between">
                 <span>{t.subtotal}</span>
@@ -104,7 +106,7 @@ export function CartPageClient() {
               {t.proceedToCheckout}
             </Link>
             <p className="mt-3 text-xs text-slate-500 dark:text-slate-300">
-              You can browse freely. Sign in is only required when you continue to checkout.
+              {t.checkoutSigninNote}
             </p>
           </aside>
         </div>

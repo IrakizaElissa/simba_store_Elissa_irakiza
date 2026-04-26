@@ -33,7 +33,7 @@ export function AddToCartButton({ product, compact = false }) {
         disabled={!product.availableInSelectedBranch}
       >
         <ShoppingCart className="mr-2 h-4 w-4" />
-        {product.availableInSelectedBranch ? (justAdded ? t.added : `${t.addToCart} (${quantity})`) : "Check other branches"}
+        {product.availableInSelectedBranch ? (justAdded ? `${t.addedToCartMessage} (${quantity})` : `${t.addToCart} (${quantity})`) : t.branchAvailabilityHint}
       </button>
     </div>
   );
