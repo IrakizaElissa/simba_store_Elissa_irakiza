@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Globe2, MapPinned, ShieldCheck, ShoppingBag, SmartphoneCharging, Truck } from "lucide-react";
+import { Globe2, LockKeyhole, MapPinned, ShieldCheck, ShoppingBag, SmartphoneCharging, Truck } from "lucide-react";
 import { BranchSelector } from "@/components/branch-selector";
 import { CategoryGrid } from "@/components/category-grid";
 import { DealsSection } from "@/components/deals-section";
@@ -19,6 +19,12 @@ export function HomePageClient() {
   const featuredProducts = getFeaturedProducts(8, branchId);
   const deals = getTopDeals(4, branchId);
   const branchNetwork = getBranches().slice(0, 4);
+  const demoAccounts = [
+    { role: t.representativeDashboard, email: "rep@simba.rw", password: "rep123", href: "/representative" },
+    { role: t.adminDashboard, email: "admin@simba.rw", password: "admin123", href: "/admin" },
+    { role: t.ownerDashboard, email: "owner@simba.rw", password: "owner123", href: "/owner" },
+    { role: t.buyerDashboard, email: "buyer@simba.rw", password: "buyer123", href: "/buyer" },
+  ];
 
   return (
     <main className="pb-16">
@@ -146,6 +152,62 @@ export function HomePageClient() {
                         <p className="mt-1 text-lg text-slate-300">{branch.location}</p>
                       </div>
                     </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="overflow-hidden rounded-[2rem] border border-orange-200 bg-gradient-to-br from-orange-50 via-white to-amber-50 p-6 shadow-xl dark:border-orange-900/60 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+          <div className="grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
+            <div className="surface-card border border-orange-100/80 p-6 dark:border-slate-800">
+              <div className="flex items-center gap-3">
+                <div className="grid h-12 w-12 place-items-center rounded-2xl bg-orange-500 text-white shadow-lg">
+                  <LockKeyhole className="h-6 w-6" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold uppercase tracking-[0.25em] text-orange-500">{t.demoAccess}</p>
+                  <h2 className="mt-1 text-3xl font-black tracking-tight">{t.judgeReadyAccess}</h2>
+                </div>
+              </div>
+              <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">{t.judgeReadyAccessText}</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href="/login" className="action-button">
+                  {t.openLogin}
+                </Link>
+                <Link href="/representative" className="ghost-button">
+                  {t.representativeDashboard}
+                </Link>
+                <Link href="/admin" className="ghost-button">
+                  {t.adminDashboard}
+                </Link>
+                <Link href="/owner" className="ghost-button">
+                  {t.ownerDashboard}
+                </Link>
+                <Link href="/buyer" className="ghost-button">
+                  {t.buyerDashboard}
+                </Link>
+              </div>
+            </div>
+
+            <div className="surface-card p-6">
+              <p className="text-sm font-semibold uppercase tracking-[0.25em] text-sky-600 dark:text-sky-400">{t.demoCredentials}</p>
+              <h3 className="mt-2 text-2xl font-black tracking-tight">{t.useTheseAccounts}</h3>
+              <div className="mt-6 grid gap-4">
+                {demoAccounts.map((account) => (
+                  <div key={account.email} className="secondary-card flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-300">{t.role}</p>
+                      <p className="mt-1 text-lg font-black tracking-tight">{account.role}</p>
+                    </div>
+                    <div className="text-sm text-slate-600 dark:text-slate-300">
+                      <p>{account.email}</p>
+                      <p className="font-semibold">{account.password}</p>
+                    </div>
+                    <Link href={account.href} className="ghost-button">
+                      {t.viewMore}
+                    </Link>
                   </div>
                 ))}
               </div>
